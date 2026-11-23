@@ -36,7 +36,7 @@ Anthropic 的 AI-native SDLC playbook 讨论了规划、设计、构建、测试
 
 ![图1a：同一功能在引入 Agent 前后的开发周期变化示意](/images/posts/20261123/fig-01-development-cycle.png)
 
-*图 1a：同一功能的开发周期变化示意。图中只缩短实现时间，宽度不代表实测工时；如果后面的工作能够及时跟上，就可能节省虚线框所示的时间。上线后的持续维护单独考虑。[查看 PNG 原图](/images/posts/20261123/fig-01-development-cycle.png)*
+*图 1a：同一功能的开发周期变化示意。图中只缩短实现时间，宽度不代表实测工时；如果后面的工作能够及时跟上，就可能节省虚线框所示的时间。上线后的持续维护单独考虑。*
 
 这部分时间能否真正省下来，取决于后面的工作能否跟上。等待审查、补做测试和返工都可能抵消收益，因此团队还需要一起改进检查、交接和发布方式。
 
@@ -46,7 +46,7 @@ Agent 可以沿着用户请求找到相关代码，提出方案、修改实现�
 
 ![图1b：传统开发与 AI-native 开发的人机职责对比](/images/posts/20261123/fig-01-lifecycle.png)
 
-*图 1b：传统开发中，人主导跨阶段推进，工具提供自动化；AI-native 开发中，Agent 在授权内连续执行，Human 持续掌握目标、关键约束与风险判断。两种方式都使用测试、CI 和监控。[查看 PNG 原图](/images/posts/20261123/fig-01-lifecycle.png)*
+*图 1b：传统开发中，人主导跨阶段推进，工具提供自动化；AI-native 开发中，Agent 在授权内连续执行，Human 持续掌握目标、关键约束与风险判断。两种方式都使用测试、CI 和监控。*
 
 在订单案例里，“减少重复订单”首先是一项业务意图。团队还需要确认重复的定义、重试的边界与允许改变的接口行为。Agent 随后才能寻找缺陷并实现方案。若这些信息只存在于某位同事的记忆中，模型就只能依据局部代码补全假设；一旦假设错误，更多生成与检查也可能沿着同一个方向偏离。
 
@@ -71,7 +71,7 @@ Agent 可以沿着用户请求找到相关代码，提出方案、修改实现�
 
 ![图2：任务说明的推导顺序与贯穿全程的授权、停止条件](/images/posts/20261123/fig-02-task-contract.png)
 
-*图 2：从“要做什么”，逐步走到“先了解什么”“哪些规则不能破坏”和“怎样算完成”。Human 确认关键要求，Agent 调查并执行；权限和停止条件贯穿全程，已有标准可以继续使用。[查看 PNG 原图](/images/posts/20261123/fig-02-task-contract.png)*
+*图 2：从“要做什么”，逐步走到“先了解什么”“哪些规则不能破坏”和“怎样算完成”。Human 确认关键要求，Agent 调查并执行；权限和停止条件贯穿全程，已有标准可以继续使用。*
 
 完成标准要能实际检查，这也就是验收条件。例如，让多个请求同时到达，检查数据库中最终有几个订单；模拟保存成功但响应丢失，核对重试是否返回同一订单。任务资料还应告诉 Agent 去哪里找接口说明、表结构、历史问题和运行命令。OpenAI 的工作流示例将目标、计划、各阶段资料和执行记录分开组织，具体文件安排可以按项目调整。[[2]](#ref-2)
 
@@ -104,7 +104,7 @@ Agent 可以沿着用户请求找到相关代码，提出方案、修改实现�
 
 ![图3：Human 建设环境、Agent 调用 Skill 与底层工具的关系](/images/posts/20261123/fig-03-engineering-environment.png)
 
-*图 3：Human 维护环境、规则和授权，Agent 调用适用 Skill；Skill 组织步骤，工具执行真实动作并返回检查记录。权限约束覆盖全部调用。[查看 PNG 原图](/images/posts/20261123/fig-03-engineering-environment.png)*
+*图 3：Human 维护环境、规则和授权，Agent 调用适用 Skill；Skill 组织步骤，工具执行真实动作并返回检查记录。权限约束覆盖全部调用。*
 
 还要让 Agent 看清程序怎样运行。修改页面，可以提供截图、操作过程和网络请求；修改后端，可以提供日志、数据库结果和能够再次触发错误的输入。“请求超时”可能来自代码、外部服务，也可能只是测试数据没清理。结果越能说明原因，Agent 越容易修对问题。每次修改后还要检查原有功能是否受影响，这类检查通常称为回归测试。
 
@@ -124,7 +124,7 @@ Agent 要持续完成任务，需要反复做几件事：看目标、选动作�
 
 ![图4：Human、Agent 与工具之间的执行循环及异常交接](/images/posts/20261123/fig-04-execution-loop.png)
 
-*图 4：Agent 负责调查、修改和修复，Tool 返回真实运行结果；Human 说清限制，并决定重要问题怎么处理。达到完成标准后进入交付流程，发现错误就修复，缺少信息就继续调查。[查看 PNG 原图](/images/posts/20261123/fig-04-execution-loop.png)*
+*图 4：Agent 负责调查、修改和修复，Tool 返回真实运行结果；Human 说清限制，并决定重要问题怎么处理。达到完成标准后进入交付流程，发现错误就修复，缺少信息就继续调查。*
 
 什么时候停下，需要提前约定。可以给自动修复设定时间、费用和尝试次数；要求冲突、检查不可靠或风险明显变大时，也应提前找人。超过预算就如实标明“等待人工决定”或“目前无法继续”。Agent 要交代试过什么、看到什么、还缺什么，以及下一步有哪些选择，让接手的人能够直接判断。
 
@@ -148,7 +148,7 @@ Agent 要持续完成任务，需要反复做几件事：看目标、选动作�
 
 ![图5：Human 定义判断标准、Author 与 Reviewer 分工、工具执行验证的完整流程](/images/posts/20261123/fig-05-complementary-evidence.png)
 
-*图 5：Author Agent 改代码、准备测试，工具实际运行，Reviewer Agent 单独检查并指出遗漏；Human 确认标准并决定重要风险怎么处理。审查意见和测试结果各有局限，不能互相替代。[查看 PNG 原图](/images/posts/20261123/fig-05-complementary-evidence.png)*
+*图 5：Author Agent 改代码、准备测试，工具实际运行，Reviewer Agent 单独检查并指出遗漏；Human 确认标准并决定重要风险怎么处理。审查意见和测试结果各有局限，不能互相替代。*
 
 代码审查还要寻找测试没想到的问题。Reviewer 应看到任务说明、指定代码版本、相关执行流程和测试记录。每个问题都要写清：什么情况下发生、为什么会错、用户会受到什么影响。例如，“两个请求都先查到没有订单，数据库又没阻止重复写入，于是各创建一单”，就比“这里可能有并发问题”更容易核对。根据代码推测的问题、已经运行确认的问题和仍需调查的风险，要分别标明。
 
@@ -168,7 +168,7 @@ CI，即持续集成，通常会在代码提交或合并时自动构建程序、
 
 ![图6：Agent 准备检查记录、工具执行检查、Human 按风险决定交付](/images/posts/20261123/fig-06-delivery-evidence.png)
 
-*图 6：Agent 准备代码、整理检查记录并说明还缺什么，工具保存真实运行结果，Human 决定重要风险如何处理。发布准备 Skill 帮助判断是否准备好，实际发布按已有授权进行。[查看 PNG 原图](/images/posts/20261123/fig-06-delivery-evidence.png)*
+*图 6：Agent 准备代码、整理检查记录并说明还缺什么，工具保存真实运行结果，Human 决定重要风险如何处理。发布准备 Skill 帮助判断是否准备好，实际发布按已有授权进行。*
 
 可以减少一些重复工作：新版本来了，取消还在检查旧版本的任务；已经下载的依赖尽量重复使用；清楚代码之间的依赖关系后，优先运行受影响的测试。拿不准影响范围时，就扩大检查。取消、跳过、没运行和通过要分开记录。发布程序、迁移数据这类会改变真实状态的操作，还要专门考虑中断后怎样恢复。
 
@@ -190,7 +190,7 @@ Agent 可以先说明会影响哪里、已经检查什么、出错怎样恢复�
 
 ![图7：不同风险下 Human 与 Agent 的具体职责](/images/posts/20261123/fig-07-human-supervision.png)
 
-*图 7：图中四种情况分别写出 Human 要判断什么、Agent 要做什么。各类任务都要有负责人和必要检查；业务特点、权限变化与尚未弄清的问题，仍需单独考虑。[查看 PNG 原图](/images/posts/20261123/fig-07-human-supervision.png)*
+*图 7：图中四种情况分别写出 Human 要判断什么、Agent 要做什么。各类任务都要有负责人和必要检查；业务特点、权限变化与尚未弄清的问题，仍需单独考虑。*
 
 人的工作可以集中在四处：确认这件事是否值得做，说清关键业务规则，处理仅靠检查无法解决的分歧，以及承担上线后的责任。这些判断也会发生在中途。例如，现有接口无法找回订单结果时，需要讨论是否调整接口；缺少必要测试环境时，需要决定补建环境、缩小范围，还是暂缓交付。
 
@@ -210,7 +210,7 @@ Agent 可以先说明会影响哪里、已经检查什么、出错怎样恢复�
 
 ![图8：Human 与 Agent 将反馈转为测试、规则和 Skill 并持续维护](/images/posts/20261123/fig-08-continuous-improvement.png)
 
-*图 8：Agent 收集问题、提出改法并检查效果，Human 确认原因、价值和负责人。测试、规则与 Skill 用在下一次任务中，也需要定期检查、更新和停用。[查看 PNG 原图](/images/posts/20261123/fig-08-continuous-improvement.png)*
+*图 8：Agent 收集问题、提出改法并检查效果，Human 确认原因、价值和负责人。测试、规则与 Skill 用在下一次任务中，也需要定期检查、更新和停用。*
 
 每条规则都需要维护：什么情况下使用、适用哪里、谁负责，都要写清楚。检查审查能力时，既要用过去出过错的例子，也要用本来没问题的修改，看它会不会漏掉错误，或把正常修改误判为错误。后者叫误报。可以用一部分例子改进规则，另一部分留着检验效果。失效、重复或成本太高的规则，应更新、合并或停用。
 
@@ -258,7 +258,7 @@ For the same feature and completion criteria, one change is easy to visualize: a
 
 ![Figure 1a: Development time for the same feature before and after introducing agents](/images/posts/20261123/en/fig-01-development-cycle.png)
 
-*Figure 1a. An illustration of development time for the same feature. Only implementation is shortened; widths do not represent measured hours. The dashed area shows time that could be saved if downstream work keeps up. Ongoing maintenance after release is considered separately. [Full-size PNG](/images/posts/20261123/en/fig-01-development-cycle.png)*
+*Figure 1a. An illustration of development time for the same feature. Only implementation is shortened; widths do not represent measured hours. The dashed area shows time that could be saved if downstream work keeps up. Ongoing maintenance after release is considered separately.*
 
 Whether that time is actually saved depends on what happens next. Review queues, additional testing, and rework can offset the gains. Teams therefore also need to improve checking, handoffs, and release practices.
 
@@ -268,7 +268,7 @@ Traditional development already makes extensive use of scripts, automated tests,
 
 ![Figure 1b: Human and agent responsibilities in traditional and AI-native development](/images/posts/20261123/en/fig-01-lifecycle.png)
 
-*Figure 1b. In traditional development, people drive work across stages and tools provide automation. In AI-native development, agents continue working within their authorization while humans retain responsibility for goals, key requirements, and risk decisions. Both approaches use testing, CI, and monitoring. [Full-size PNG](/images/posts/20261123/en/fig-01-lifecycle.png)*
+*Figure 1b. In traditional development, people drive work across stages and tools provide automation. In AI-native development, agents continue working within their authorization while humans retain responsibility for goals, key requirements, and risk decisions. Both approaches use testing, CI, and monitoring.*
 
 In the order example, “reduce duplicate orders” starts as a business intent. The team still needs to define a duplicate, establish the boundaries of retry behavior, and decide which API behaviors may change. The agent can then find the defect and implement a solution. If those details exist only in a colleague's memory, the model has to fill the gaps with assumptions based on a small part of the code. If those assumptions are wrong, further generation and checking can continue in the same wrong direction.
 
@@ -293,7 +293,7 @@ A useful order of thought is to establish the goal, investigate the relevant fac
 
 ![Figure 2: From intent to a task description, with permissions and stop conditions throughout](/images/posts/20261123/en/fig-02-task-contract.png)
 
-*Figure 2. Move from “what should we do?” to “what must we learn?”, “which rules must hold?”, and “how will we know we are done?” Humans confirm key requirements; agents investigate and execute. Permissions and stop conditions apply throughout, and existing standards can be reused. [Full-size PNG](/images/posts/20261123/en/fig-02-task-contract.png)*
+*Figure 2. Move from “what should we do?” to “what must we learn?”, “which rules must hold?”, and “how will we know we are done?” Humans confirm key requirements; agents investigate and execute. Permissions and stop conditions apply throughout, and existing standards can be reused.*
 
 Completion criteria must be checkable in practice. These are also called **acceptance criteria**. For example, send several requests at the same time and count the resulting database orders. Simulate a successful save followed by a lost response and check whether the retry returns the same order. The task should also point the agent to API documentation, table definitions, past issues, and commands. OpenAI's workflow example organizes goals, plans, stage-specific information, and execution records separately; the file structure can be adapted to the project. [[2]](#en-ref-2)
 
@@ -326,7 +326,7 @@ Each Skill should state its required information, steps, outputs, and escalation
 
 ![Figure 3: Humans maintain the environment; agents use Skills and tools](/images/posts/20261123/en/fig-03-engineering-environment.png)
 
-*Figure 3. Humans maintain the environment, rules, and authorization. Agents use suitable Skills, Skills organize the steps, and tools carry out actual actions and return records. Permission controls apply to every call. [Full-size PNG](/images/posts/20261123/en/fig-03-engineering-environment.png)*
+*Figure 3. Humans maintain the environment, rules, and authorization. Agents use suitable Skills, Skills organize the steps, and tools carry out actual actions and return records. Permission controls apply to every call.*
 
 Agents also need to see how the software behaves. For a UI change, supply screenshots, interaction steps, and network requests. For a backend change, supply logs, database results, and inputs that reproduce the error. A timeout may come from code, an external service, or leftover test data. Results that help explain the cause make a correct fix easier. After each change, check that existing features still work; these checks are usually called **regression tests**.
 
@@ -346,7 +346,7 @@ The division of work becomes clearer when each handoff is explicit. Humans provi
 
 ![Figure 4: Execution, tool feedback, and escalation between humans and agents](/images/posts/20261123/en/fig-04-execution-loop.png)
 
-*Figure 4. The agent investigates, changes code, and fixes failures. Tools return actual execution results. Humans set boundaries and decide important unresolved issues. Meeting the completion criteria leads to delivery; errors lead to repairs; missing information leads to further investigation. [Full-size PNG](/images/posts/20261123/en/fig-04-execution-loop.png)*
+*Figure 4. The agent investigates, changes code, and fixes failures. Tools return actual execution results. Humans set boundaries and decide important unresolved issues. Meeting the completion criteria leads to delivery; errors lead to repairs; missing information leads to further investigation.*
 
 Agree on stopping conditions in advance. Automated repair can have time, cost, and attempt limits. Conflicting requirements, unreliable checks, or a substantial increase in risk should trigger earlier escalation. When the budget is exhausted, report “awaiting human decision” or “unable to proceed.” The agent should explain what it tried, what it observed, what is missing, and the available next steps so someone can take over without starting again.
 
@@ -370,7 +370,7 @@ Verification and review also need clear ownership. Humans confirm business rules
 
 ![Figure 5: Humans define correctness; author and reviewer agents have separate roles; tools run the checks](/images/posts/20261123/en/fig-05-complementary-evidence.png)
 
-*Figure 5. The Author Agent changes code and prepares tests; tools execute them; the Reviewer Agent independently looks for omissions. Humans confirm the standards and decide how to handle important risks. Review findings and test results have different limits and do not replace each other. [Full-size PNG](/images/posts/20261123/en/fig-05-complementary-evidence.png)*
+*Figure 5. The Author Agent changes code and prepares tests; tools execute them; the Reviewer Agent independently looks for omissions. Humans confirm the standards and decide how to handle important risks. Review findings and test results have different limits and do not replace each other.*
 
 Code review should also look for problems the tests did not anticipate. The reviewer needs the task description, a specific code version, relevant execution paths, and test records. Each finding should state the trigger, why the code fails, and the user impact. “Both requests see no order, and the database does not block duplicate writes, so each creates one” is easier to assess than “there may be a concurrency issue.” Distinguish findings inferred from code, failures confirmed by execution, and risks that still need investigation.
 
@@ -390,7 +390,7 @@ Check records must correspond to the actual code. A **pull request (PR)** is a p
 
 ![Figure 6: Agents prepare evidence, tools run checks, and humans decide important delivery risks](/images/posts/20261123/en/fig-06-delivery-evidence.png)
 
-*Figure 6. Agents prepare code, organize records, and identify remaining gaps. Tools preserve actual execution results. Humans decide how to handle important risks. A release-preparation Skill helps establish readiness; release execution follows existing authorization. [Full-size PNG](/images/posts/20261123/en/fig-06-delivery-evidence.png)*
+*Figure 6. Agents prepare code, organize records, and identify remaining gaps. Tools preserve actual execution results. Humans decide how to handle important risks. A release-preparation Skill helps establish readiness; release execution follows existing authorization.*
 
 Some repeated work can be reduced. Cancel obsolete checks when a newer version arrives, reuse downloaded dependencies, and prioritize affected tests when code dependencies are well understood. Broaden the checks when the impact is uncertain. Record canceled, skipped, not-run, and passed checks separately. Operations that change real state, such as publishing a release or migrating data, also need a recovery plan for interruption.
 
@@ -412,7 +412,7 @@ The agent can first explain the impact, completed checks, and recovery approach.
 
 ![Figure 7: Human and agent responsibilities at different levels of risk](/images/posts/20261123/en/fig-07-human-supervision.png)
 
-*Figure 7. Each quadrant states what humans must decide and what agents must do. Every category needs an owner and necessary checks. Business characteristics, permission changes, and unresolved questions still need separate consideration. [Full-size PNG](/images/posts/20261123/en/fig-07-human-supervision.png)*
+*Figure 7. Each quadrant states what humans must decide and what agents must do. Every category needs an owner and necessary checks. Business characteristics, permission changes, and unresolved questions still need separate consideration.*
 
 Human work can focus on four areas: deciding whether the work is worth doing, stating key business rules, resolving disagreements that checks alone cannot settle, and remaining accountable after release. These decisions also arise during implementation. If the existing API cannot retrieve an order result, the team must decide whether to change it. If a necessary test environment is missing, someone must decide whether to build it, reduce scope, or delay delivery.
 
@@ -432,7 +432,7 @@ For these improvements, agents first propose changes based on execution records.
 
 ![Figure 8: Humans and agents turn feedback into maintained tests, rules, and Skills](/images/posts/20261123/en/fig-08-continuous-improvement.png)
 
-*Figure 8. Agents collect problems, propose changes, and check their effects. Humans confirm the cause, value, and owner. Tests, rules, and Skills support future tasks and also need regular review, updates, and retirement. [Full-size PNG](/images/posts/20261123/en/fig-08-continuous-improvement.png)*
+*Figure 8. Agents collect problems, propose changes, and check their effects. Humans confirm the cause, value, and owner. Tests, rules, and Skills support future tasks and also need regular review, updates, and retirement.*
 
 Every rule needs maintenance. State when it should be used, where it applies, and who owns it. To evaluate review quality, use both examples with known bugs and changes that are already correct. Check whether the reviewer misses errors or incorrectly flags valid code. The latter are **false positives**. Use some examples to improve the rules and hold others back to evaluate the result. Update, merge, or retire rules that no longer work, duplicate others, or cost too much.
 
