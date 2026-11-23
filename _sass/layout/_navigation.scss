@@ -442,3 +442,13 @@
     }
   }
 }
+
+.toc--inline {
+  clear: both;
+  width: 100%;
+  margin-bottom: 1.5em;
+
+  .toc__menu li > ul li {
+    display: block;
+  }
+}
