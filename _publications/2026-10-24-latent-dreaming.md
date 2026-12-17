@@ -12,7 +12,7 @@ citation:
 slidesurl:
 ---
 
-EMNLP 2026 Findings: [Latent Dreaming: Let Language Think Yet Latent See in Driving VLA](https://aclanthology.org/2026.findings-emnlp.401/)
+EMNLP（Findings） 2026 [Latent Dreaming: Let Language Think Yet Latent See in Driving VLA](https://aclanthology.org/2026.findings-emnlp.401/)
 
 ## 1. 关键词 (Keywords)
 

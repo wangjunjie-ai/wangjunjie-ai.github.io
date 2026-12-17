@@ -12,7 +12,9 @@ citation: # empty
 slidesurl: # empty
 ---
 
-EMNLP 2026 Findings 论文：[https://aclanthology.org/2026.findings-emnlp.938/](https://aclanthology.org/2026.findings-emnlp.938/)
+arXiv [https://arxiv.org/abs/2611.13785](https://arxiv.org/abs/2611.13785)
+
+EMNLP（Findings） 2026 [ACL Anthology](https://aclanthology.org/2026.findings-emnlp.938/)
 
 ## 1. 关键词 (Keywords)
 

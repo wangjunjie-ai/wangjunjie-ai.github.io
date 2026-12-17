@@ -4,7 +4,7 @@ collection: publications
 category: conferences
 permalink: /publication/2025-09-01-o-disco-edit
 excerpt: 'Video Editing, Diffusion Models, Unified Control Signal, Object Distortion Control'
-date: 2026-01-20
+date: 2026-03-14
 venue: 'AAAI'
 paperurl: 'https://ojs.aaai.org/index.php/AAAI/article/view/37310'
 bibtexurl: # empty

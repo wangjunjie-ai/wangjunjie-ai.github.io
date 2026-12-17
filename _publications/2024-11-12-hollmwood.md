@@ -22,7 +22,7 @@ slidesurl: # empyty
 
 Arxiv地址：[https://arxiv.org/abs/2406.11683](https://arxiv.org/abs/2406.11683)
 
-EMNLP 2024: [https://aclanthology.org/2024.findings-emnlp.474/](https://aclanthology.org/2024.findings-emnlp.474/)
+EMNLP（Findings） 2024 [ACL Anthology](https://aclanthology.org/2024.findings-emnlp.474/)
 
 ## 背景
 

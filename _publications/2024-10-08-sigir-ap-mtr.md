@@ -4,7 +4,7 @@ collection: publications
 category: conferences
 permalink: /publication/2024-10-08-sigir-ap-mtr
 excerpt: 'Massive Tool Retrieval (MTR), Query‑Tool Alignment (QTA), Massive Tool Retrieval Benchmark, DPO'
-date: 2024-10-08
+date: 2024-12-08
 venue: 'SIGIR-AP'
 paperurl: 'https://dl.acm.org/doi/10.1145/3673791.3698429'
 bibtexurl: # empty
@@ -22,9 +22,9 @@ slidesurl: # empyty
 
 Arxiv地址：[https://arxiv.org/abs/2410.03212](https://arxiv.org/abs/2410.03212)
 
-SIGIR-AP 2024：[https://dl.acm.org/doi/10.1145/3673791.3698429](https://dl.acm.org/doi/10.1145/3673791.3698429)
+SIGIR-AP 2024 [ACM Digital Library](https://dl.acm.org/doi/10.1145/3673791.3698429)
 
-SIGIR-AP 2024 Best Paper Shortlisted Nominees: [https://www.sigir-ap.org/sigir-ap-2024/bestpapers/](https://www.sigir-ap.org/sigir-ap-2024/bestpapers/)
+SIGIR-AP 2024 [Best Paper Shortlisted Nominees](https://www.sigir-ap.org/sigir-ap-2024/bestpapers/)
 
 ## 背景  
 
