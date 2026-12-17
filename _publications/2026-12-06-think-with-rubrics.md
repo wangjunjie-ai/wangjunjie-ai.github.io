@@ -69,7 +69,13 @@ Think-with-Rubrics 把列标准这一步提前到写答案之前。这样可以�
 
 ### 训练设置
 
-主实验使用 Qwen3-8B-Base 和 OpenRubrics。先用 5,000 条示例做 3 轮监督微调，学习先列量规再回答的格式。再从独立的 2.7 万条训练样本中采样，用 DAPO 做 120 步强化学习，每条指令生成 8 个候选回答。训练参数见[表 10 和表 11](/images/papers/2026-think-with-rubrics/tables/tab10-11.jpg)。
+主实验使用 Qwen3-8B-Base 和 OpenRubrics。训练分两步，先让模型学会列出量规再回答，再根据回答满足了哪些要求来给分。
+
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab10-11.jpg" alt="表 10 和表 11，监督微调和 DAPO 强化学习的训练参数" width="100%">
+</p>
+
+按表 10 的设置，模型先用 5,000 条示例做 3 轮监督微调。表 11 给出了随后 120 步 DAPO 训练的设置。每步从独立的 2.7 万条训练样本中抽取 32 条指令，每条生成 8 个候选回答。
 
 ### 对照与评测
 
@@ -83,22 +89,49 @@ Think-with-Rubrics 把列标准这一步提前到写答案之前。这样可以�
   <img src="/images/papers/2026-think-with-rubrics/tab1.jpg" alt="表 1，Qwen3-8B-Base 在 IFEval、IFBench 和 InfoBench 上的对比" width="100%">
 </p>
 
-表 1 中，混合奖励将三项均分从 **54.01 提高到 57.88**。分开看，混合奖励在 IFEval 和 InfoBench 上领先，IFBench 的整题准确率则以仅用自生成量规最高。
-
-在开放式任务（表 2）中，混合奖励将 WildBench 的评分从 3.57 提高到 4.76，EvalAgent 的专家标准满足率从 39.95% 提高到 50.12%。仅用自生成量规在 AgentIF 上表现更好。在 [4B 模型的两项测试（表 7）](/images/papers/2026-think-with-rubrics/tables/tab7.jpg)中，它的平均分也更高，达到 43.21，混合奖励为 41.48。
+表 1 中，先自由推理再回答的对照组均分为 54.01。改为先列量规再回答，并使用混合奖励，三项均分升至 **57.88**。其中 IFEval 和 InfoBench 得分最高，IFBench 的整题准确率则以仅用自生成量规最高。
 
 <p align="center">
   <img src="/images/papers/2026-think-with-rubrics/tables/tab2.jpg" alt="表 2，Qwen3-8B 在 WildBench、EvalAgent 和 AgentIF 上的开放式任务结果" width="100%">
 </p>
 
-### 能列出准确的要求，就能全部做到吗？
+表 2 中，与同一对照组相比，混合奖励将 WildBench 的评分从 3.57 提高到 4.76，EvalAgent 的专家标准满足率从 39.95% 提高到 **50.12%**。在 AgentIF 上，仅用自生成量规表现更好。
 
-* **列得准。** 仅用参考量规训练时，模型生成的标准与专家标准的[匹配 F1（表 4）](/images/papers/2026-think-with-rubrics/tables/tab4.jpg)最高。让另一模型据此在 [RewardBench-2 上评分（表 3）](/images/papers/2026-think-with-rubrics/tables/tab3.jpg)，准确率也最高。
-* **做得到。** 从仅用参考量规改为混合奖励，IFBench 上回答与自身量规的一致性得分（表 5）从 75.12 升至 77.82。去掉条目数量奖励后，模型在 EvalAgent 上平均只列出 4.5 条要求，专家标准满足率[下降 4.5 个百分点（表 8）](/images/papers/2026-think-with-rubrics/tables/tab8.jpg)。
+### 列出的标准能帮别人评分吗？
 
 <p align="center">
-  <img src="/images/papers/2026-think-with-rubrics/tables/tab5.jpg" alt="表 5，不同奖励设置下，模型回答与自生成量规在 IFEval 和 IFBench 上的一致性得分" width="78%">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab3.jpg" alt="表 3，Qwen3-8B 使用不同模型生成的量规在 RewardBench-2 上评分的准确率" width="100%">
 </p>
+
+表 3 把生成的量规交给另一个模型 Qwen3-8B，让它在 RewardBench-2 上判断哪个回答更好。仅用参考量规训练时，评分的宏平均准确率最高，达到 **74.55%**。
+
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab4.jpg" alt="表 4，EvalAgent 上自生成量规与专家标准逐条匹配的精确率、召回率和 F1" width="510">
+</p>
+
+表 4 直接比较模型列出的要求与专家标准。仅用参考量规训练时，匹配 F1 也最高，为 52.1，混合奖励紧随其后，为 51.9。
+
+### 能列出准确的要求，就能全部做到吗？
+
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab5.jpg" alt="表 5，模型回答与自生成量规在 IFEval 和 IFBench 上的一致性得分" width="560">
+</p>
+
+表 5 检查模型能否遵守自己列出的要求。虽然混合奖励的匹配 F1 略低，但在 IFBench 上，回答与自身量规的一致性得分从仅用参考量规时的 75.12 升至 **77.82**。
+
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab8.jpg" alt="表 8，去掉条目数量奖励后，模型列出的平均条目数与任务得分的变化" width="570">
+</p>
+
+表 8 中，去掉条目数量奖励后，模型在 EvalAgent 上平均只列出 4.5 条要求，原来是 8.3 条。专家标准满足率也从 50.12% 降至 45.62%，下降了 **4.5 个百分点**。
+
+### 换成 4B 模型呢？
+
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab7.jpg" alt="表 7，Qwen3-4B-Base 在 IFEval 与 IFBench 上的整题准确率和均分" width="640">
+</p>
+
+表 7 只比较 IFEval 和 IFBench 两项任务。在这两项上，4B 模型仅用自生成量规时的均分为 **43.21**，高于混合奖励的 41.48。
 
 ### 回到那道写作题
 

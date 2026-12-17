@@ -79,35 +79,41 @@ NeurIPS 2026 [会议页面](https://neurips.cc/virtual/2026/poster/150494)
 
 ### 主要结果
 
-[表 1](/images/papers/2026-modality-depth-routing/tab1.jpg) 显示，常规 SFT 提高了推理均分，感知均分却下降了 1 分。
+<p align="center">
+  <img src="/images/papers/2026-modality-depth-routing/tab1.jpg" alt="表 1，Qwen3-VL-2B 在不同微调方法下的推理、感知均分和六项基准得分" width="100%">
+</p>
 
-| 方法 | 推理均分 | MathVista | 感知均分 |
-| --- | ---: | ---: | ---: |
-| 未微调 | 47.3 | 49.1 | 80.9 |
-| 常规 SFT | 49.2 | 54.4 | 79.9 |
-| MDA | **53.1** | **61.3** | 80.3 |
+表 1 中，常规 SFT 让 Qwen3-VL-2B 的推理均分从 47.3 升至 49.2，感知均分却从 80.9 降至 79.9。
 
-相比常规 SFT，MDA 的推理均分提高 **3.9 分**，其中 MathVista 提高 6.9 分。感知均分回升 0.4 分，仍比微调前低 0.6 分。
+换用 MDA 后，推理均分进一步升至 **53.1**，比常规 SFT 高 **3.9 分**。其中，MathVista 从 54.4 升至 61.3。感知均分回升到 80.3，仍比微调前低 0.6 分。
 
 ### 消融实验与深度分析
-
-表 2 分别检验了两种设计。让图文共享查询，推理均分降至 50.9。把查询固定下来，使其不随输入变化，均分降至 50.4。两项改动都削弱了推理收益，影响主要集中在 MathVista。单看 MMMU，共享查询反而比完整的 MDA 高出 1.9 分。
 
 <p align="center">
   <img src="/images/papers/2026-modality-depth-routing/tab2.jpg" alt="表 2，共享图文查询、固定查询和改变路由方式对推理及感知得分的影响" width="100%">
 </p>
 
-加入 MDA 后，最深层的 CKA 回到 0.286。图 2 还显示，处理推理题时，深层对文本表征的贡献更大，处理感知题时深浅层贡献相对均衡。
+表 2 分别检验了两种设计。让图文共享查询，推理均分降至 50.9。把查询固定下来，使其不随输入变化，均分降至 50.4。两项改动的影响主要集中在 MathVista。单看 MMMU，共享查询反而比完整的 MDA 高出 1.9 分。
 
 <p align="center">
   <img src="/images/papers/2026-modality-depth-routing/fig2.jpg" alt="图 2，六个基准上深浅层对文本表征的贡献差异，每个点代表一个样本" width="100%">
 </p>
 
+加入 MDA 后，最深层的 CKA 回到 0.286。图 2 还显示，处理推理题时，深层对文本表征的贡献更大，处理感知题时深浅层贡献相对均衡。
+
+### 换一个模型，提升来自哪里？
+
+<p align="center">
+  <img src="/images/papers/2026-modality-depth-routing/tab5.jpg" alt="表 5，Qwen3-VL-8B 与 LLaVA-OneVision-7B 在常规 SFT 和 MDA 下的推理表现" width="100%">
+</p>
+
+表 5 中，Qwen3-VL-8B 的推理均分从 64.9 升至 66.0，提升主要来自 MathVista（**+2.6 分**）。LLaVA-OneVision-7B 的均分从 54.8 升至 56.3，提升最大的是 MMMU（**+3.5 分**），MathVista 反而低了 0.2 分。
+
 ## 6. 总结与贡献 (Conclusion & Contribution)
 
 ### 主要结论
 
-相比常规 SFT，MDA 提高了推理均分，同时保留了大部分感知能力。[表 5](/images/papers/2026-modality-depth-routing/tab5.jpg) 中，Qwen3-VL-8B 和 LLaVA-OneVision-7B 的推理均分也分别提高了 1.1 和 1.5 分。
+三个模型的推理均分都高于常规 SFT。在同时评测了感知能力的 Qwen3-VL-2B 上，MDA 还挽回了部分感知得分。
 
 主结果来自单次实验。MMMU 仅保留单图题，且 MMMU 和 MathVista 都排除了开放题。用折线图的例子来说，评测关心模型能否答对“2 月”，至于它能否完整解释比较过程，还需要单独验证。
 
