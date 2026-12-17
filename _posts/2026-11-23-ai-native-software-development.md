@@ -3,6 +3,8 @@ title: 'AI-native 软件开发：从意图到可信交付'
 date: 2026-11-23
 permalink: /posts/2026/11/ai-native-software-development/
 excerpt: '如何把人的意图、Agent 的执行、工程验证和生产反馈连接起来，形成可靠的软件开发方式？以订单重试为例，讨论人机分工、工具与 Skill，以及从任务到交付的完整流程。'
+header:
+  image: posts/20261123/cover-v2.jpg
 tags:
   - AI
   - agents

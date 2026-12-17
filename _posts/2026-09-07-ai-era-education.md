@@ -2,6 +2,8 @@
 title: '当答案不再稀缺：AI时代，教育应该教什么？'
 date: 2026-09-07
 permalink: /posts/2026/09/ai-era-education/
+header:
+  image: posts/20260907/cover.jpg
 tags:
   - AI
   - education
