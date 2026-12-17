@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 438" width="680" height="438" aria-labelledby="title desc" role="img">
+  <title id="title">第 3 组结束时，图像和文字如何选择信息？</title>
+  <desc id="desc">截至第 21 层，已有第 7、14、21 层的输出。图像和文本从当前组各自生成查询，沿深度分别加权，经门控与第 21 层的表示融合后送入下一组。依据论文第 2.2 节绘制。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.7" refY="4" orient="auto"><path d="M1 1 7 4 1 7Z" fill="#647587"/></marker>
+    <style>
+      text{font-family:"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;font-size:21px;fill:#1e3547;text-anchor:middle}
+      .title{font-size:25px;font-weight:650}.head{font-weight:650}.muted{font-size:18px;fill:#516675}
+      .v{fill:#086861}.t{fill:#4253a2}.flow{fill:none;stroke:#647587;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="680" height="438" rx="12" fill="#f8fafc"/>
+  <text x="340" y="38" class="title">第 3 组结束时，如何汇总前 21 层的信息？</text>
+  <g fill="#fff" stroke="#bbccd8" stroke-width="1.5">
+    <rect x="28" y="64" width="182" height="66" rx="7"/>
+    <rect x="249" y="64" width="182" height="66" rx="7"/>
+    <rect x="470" y="64" width="182" height="66" rx="7" stroke="#42586a" stroke-width="2"/>
+  </g>
+  <text x="119" y="90" class="head">第 1 组</text><text x="119" y="116" class="muted">第 7 层输出</text>
+  <text x="340" y="90" class="head">第 2 组</text><text x="340" y="116" class="muted">第 14 层输出</text>
+  <text x="561" y="90" class="head">第 3 组</text><text x="561" y="116" class="muted">第 21 层输出</text>
+  <path class="flow" d="M214 97H244"/><path class="flow" d="M435 97H465"/>
+  <path d="M119 130V149H561V130M340 130V149" fill="none" stroke="#647587" stroke-width="2"/>
+  <path class="flow" d="M178 149V182"/><path class="flow" d="M502 149V182"/>
+  <rect x="28" y="187" width="300" height="146" rx="8" fill="#e2f3ee"/>
+  <rect x="352" y="187" width="300" height="146" rx="8" fill="#e9edfb"/>
+  <text x="178" y="219" class="head v">图像位置</text><text x="502" y="219" class="head t">文字位置</text>
+  <text x="178" y="252">由当前图像特征生成查询</text><text x="502" y="252">由当前文字特征生成查询</text>
+  <text x="178" y="284">对三组输出加权求和</text><text x="502" y="284">对三组输出加权求和</text>
+  <text x="178" y="316" class="head v">图像门控融合</text><text x="502" y="316" class="head t">文字门控融合</text>
+  <path class="flow" d="M178 333V355H340V374"/><path d="M502 333V355H340" fill="none" stroke="#647587" stroke-width="2"/>
+  <rect x="116" y="378" width="448" height="46" rx="7" fill="#213b50"/>
+  <text x="340" y="409" style="fill:#fff">按原位置合并，送入第 4 组</text>
+</svg>

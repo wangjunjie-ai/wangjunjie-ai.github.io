@@ -6,7 +6,7 @@ permalink: /publication/2025-04-24-chartmimic
 excerpt: 'Large Multimodal Models (LMMs), Chart Understanding, Code Generation, Cross-modal Reasoning'
 date: 2025-04-24
 venue: 'ICLR'
-paperurl: 'https://arxiv.org/abs/2406.09961'
+paperurl: 'https://proceedings.iclr.cc/paper_files/paper/2025/hash/42806406dd99e30c3796bc98b2670fa2-Abstract-Conference.html'
 bibtexurl: # empty
 citation: # empyty
 slidesurl: # empyty
@@ -20,9 +20,11 @@ slidesurl: # empyty
 - 基准评测 / Benchmark Evaluation
 - 可视化 / Visualization
 
-Arxiv地址：[https://arxiv.org/abs/2406.09961](https://arxiv.org/abs/2406.09961)
+ICLR 2025 [论文集](https://proceedings.iclr.cc/paper_files/paper/2025/hash/42806406dd99e30c3796bc98b2670fa2-Abstract-Conference.html) · [会议页面](https://iclr.cc/virtual/2025/poster/28138)
 
-<img src='https://img.shields.io/github/stars/ChartMimic/ChartMimic?style=social' alt='GitHub stars'> 项目地址: [https://github.com/ChartMimic/ChartMimic](https://github.com/ChartMimic/ChartMimic)
+arXiv [https://arxiv.org/abs/2406.09961](https://arxiv.org/abs/2406.09961)
+
+项目 [ChartMimic · GitHub](https://github.com/ChartMimic/ChartMimic) <img src="/images/papers/2025-chartmimic/github-stars.svg" alt="2026 年 12 月 17 日有 136 个 GitHub Stars" title="GitHub Stars · 2026-12-17">
 
 ## 背景
 

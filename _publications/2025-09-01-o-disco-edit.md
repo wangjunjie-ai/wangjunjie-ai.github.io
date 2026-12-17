@@ -6,7 +6,7 @@ permalink: /publication/2025-09-01-o-disco-edit
 excerpt: 'Video Editing, Diffusion Models, Unified Control Signal, Object Distortion Control'
 date: 2026-01-20
 venue: 'AAAI'
-paperurl: 'https://arxiv.org/abs/2509.01596'
+paperurl: 'https://ojs.aaai.org/index.php/AAAI/article/view/37310'
 bibtexurl: # empty
 citation: # empyty
 slidesurl: # empyty
@@ -21,7 +21,9 @@ slidesurl: # empyty
 
 项目主页: [https://cyqii.github.io/O-DisCo-Edit.github.io/](https://cyqii.github.io/O-DisCo-Edit.github.io/)
 
-Arxiv地址：[https://arxiv.org/abs/2509.01596](https://arxiv.org/abs/2509.01596)
+AAAI 2026 [论文集](https://ojs.aaai.org/index.php/AAAI/article/view/37310)
+
+arXiv [https://arxiv.org/abs/2509.01596](https://arxiv.org/abs/2509.01596)
 
 **Accepted by AAAI 2026 (Oral)**
 

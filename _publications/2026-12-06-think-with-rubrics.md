@@ -6,336 +6,114 @@ permalink: /publication/2026-05-08-think-with-rubrics
 excerpt: 'Instruction Following, Rubric-Guided Reasoning, Rubric-as-Reward, Self-Generated Rubrics, Reinforcement Learning, Self-Consistency'
 date: 2026-12-06
 venue: 'NeurIPS'
-paperurl: 'https://arxiv.org/abs/2605.07461'
+paperurl: 'https://neurips.cc/virtual/2026/poster/151335'
 bibtexurl: # empty
 citation: # empyty
 slidesurl: # empyty
 ---
 
-Arxiv地址：[https://arxiv.org/abs/2605.07461](https://arxiv.org/abs/2605.07461)
+arXiv [https://arxiv.org/abs/2605.07461](https://arxiv.org/abs/2605.07461)
+
+NeurIPS 2026 [会议页面](https://neurips.cc/virtual/2026/poster/151335)
 
 ## 1. 关键词 (Keywords)
 
-* Rubric-Guided Reasoning / 量规引导推理
 * Instruction Following / 指令遵循
-* Rubric-as-Reward / 量规作为奖励
-* Internal Reasoning Guidance / 内部推理引导
+* Rubric-as-Reward / 量规奖励
+* Rubric-Guided Reasoning / 量规引导推理
 * Self-Generated Rubrics / 自生成量规
-* Golden Rubric Consistency / 黄金量规一致性
 * Self-Consistency Reward / 自一致性奖励
-* Open-Ended RL / 开放式任务强化学习
 
 ## 2. 背景与动机 (Background & Motivation)
 
 ### 问题定义
 
-论文关注开放式 instruction following 中的一个核心问题：**rubric 目前多被用作外部评价器，而不是模型生成过程中的内部指导**。
+用户想写一篇关于大学生活的反思文章，请模型给几条建议。回答要用英文，所有单词都要大写，全文不超过 30 个词。
 
-在可验证任务中，RL 可以依赖标准答案、程序检查或规则 reward；但在开放式任务中，模型输出没有唯一 ground truth，简单 scalar reward 或整体 LLM-as-a-judge 往往过于粗糙。因此，近年出现了 Rubric-as-Reward 范式：把任务拆成多条可解释 criteria，再根据 response 满足多少 criteria 来给 reward。
+图 1 展示了一个常见的失误。模型在推理时逐项检查了语言、大小写和长度，认为自己全部达标。实际回答却有 42 个词，还混用了大小写。**模型明明知道要求，为什么写答案时又违反了它们？**
 
-但已有 Rubric-as-Reward 仍然存在一个关键局限：rubric 只在回答生成之后作为 post-hoc evaluator 使用。也就是说，模型回答时并没有显式看到或构造这些成功标准，rubric 只能衡量输出，而不能主动指导输出。
-
-### 核心动机
-
-Think-with-Rubrics 的出发点是：人类解决复杂任务时，往往会先明确“什么算成功”，再据此执行。对应到 LLM，模型也应该先生成任务相关 rubric，再在这个 rubric 的约束下生成答案。
-
-这使 rubric 从外部评价物转变为内部推理轨迹的一部分：
-
-* 外部评价：answer → rubric evaluator → reward；
-* 内部指导：instruction → self-generated rubric → answer。
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/fig1.jpg" width="100%">
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/fig1.jpg" alt="图 1，自由推理和先列评分标准两种方式对同一道写作题的回答" width="85%">
 </p>
 
-### 与普通 thinking 的区别
+### 研究动机
 
-普通 chain-of-thought 或 free-form thinking 可以帮助模型分析问题，但它不一定形成可验证、可监督的标准。Think-with-Rubrics 则把思考过程结构化为 criteria，天然适合 reward 分解、consistency checking 和 RL 训练。
+Rubric-as-Reward 把用户要求拆成一组可单独检查的评分标准，称为量规（rubric）。训练时，验证器等模型写完回答，再按量规打分。
 
-换言之，rubric 是一种更可监督的 reasoning trace：它不仅解释模型在想什么，还明确列出 answer 应满足哪些 hard rules 和 quality principles。
+Think-with-Rubrics 把列标准这一步提前到写答案之前。这样可以分别检查两个问题。模型有没有漏掉重要要求？它能不能做到自己列出的每一条？
 
 ## 3. 核心方法 (Core Methodology)
 
-### 整体框架：Think-with-Rubrics
+### 先生成量规，再生成答案
 
-Think-with-Rubrics 要求模型按如下格式输出：
+面对同一条指令，模型先生成两类标准，然后结合原始问题和这些标准作答。
 
-```text
-<rubric>
-1. ... [Hard Rule]
-2. ... [Principle]
-</rubric>
+* **硬性要求**可以逐条判断。上例中，除了语言、大小写和字数，用户要的是写作建议，直接代写一段大学回忆也算偏题。
+* **质量原则**描述什么样的回答更好。例如，建议要简洁，能帮助读者开始构思。
 
-<answer>
-...
-</answer>
-```
-
-模型先为当前 instruction 生成 self-generated rubric，再基于该 rubric 生成 final answer。轨迹可以理解为：
-
-<div align="center">
-  <code>instruction x --&gt; self-generated rubric r_hat --&gt; answer y</code>
-</div>
-
-与传统只生成 answer 的 policy 不同，这里 policy 先显式建模成功标准，再生成答案；因此 answer 可以被训练为同时满足 golden rubric 和模型自己生成的 rubric。
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/fig2.jpg" width="100%">
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/fig2.jpg" alt="图 2，先以监督微调学习生成量规和回答，再用两套量规计算强化学习奖励" width="100%">
 </p>
 
-### Problem Formulation
+### 两套标准如何共同打分？
 
-论文将 rubric 定义为一组离散 criteria：
+训练时，专门训练的验证器用两套量规检查**同一份回答**。按论文的[混合奖励设置](https://arxiv.org/html/2605.07461v2#S4.SS1.p5)，得分由三部分组成。
 
-<div align="center">
-  <code>r = {c_1, c_2, ..., c_n}</code>
-</div>
+1. **参考量规占 30%**。如果模型忘了列出“全部大写”，数据集里的参考标准仍能发现回答中的小写字母。
+2. **自生成量规占 50%**。如果模型写下“不超过 30 个词”却又超长，就会丢分。
+3. **格式和条目数量占 20%**。模型需要把量规和回答分开，并避免只列少数容易满足的条件。
 
-OpenRubrics 中的 golden rubric 会把 criteria 分成两类：
+验证器检查的是回答能否逐项达标。模型列出的标准可以有不同措辞，无需复述参考量规。
 
-* **Hard Rules**：必须满足的硬约束，例如格式、语言、长度、必须包含某类内容；
-* **Principles**：更高层次的质量原则，例如完整性、帮助性、简洁性。
-
-Think-with-Rubrics 的 policy 生成联合轨迹：
-
-<div align="center">
-  <code>pi_theta(tau | x) = pi_theta(r_hat | x) * pi_theta(y | x, r_hat)</code>
-</div>
-
-其中 `r_hat` 是模型自生成 rubric，`y` 是最终 answer。
-
-### SFT Warm-up
-
-直接使用 base model 时，约 20% 样本无法稳定输出 `<rubric>` 与 `<answer>` 格式。因此，论文先进行 SFT warm-up，目标不是直接提升最终能力，而是让模型稳定掌握 “rubric → answer” 的轨迹结构。
-
-SFT 数据来自 OpenRubrics 上的 5k 样本，由 Gemini-2.5-Flash 蒸馏生成 Think-with-Rubrics 格式的 response。模型学习完整轨迹，包括 rubric 与 answer。
-
-### Rubric Verifier
-
-RL 阶段需要判断 answer 是否满足 rubric 中每条 criterion。论文没有直接使用通用 LLM-as-a-judge，而是训练了一个专门的 rubric verifier：
-
-* student verifier：Qwen3-8B-Instruct；
-* teacher verifier：Qwen3-32B-Instruct；
-* training data：OpenRubrics 的 response pairs 与 criterion-level verification traces；
-* verifier 在 1.5k response pairs 上达到 **93.2%** rubric-level judgment accuracy，高于原 Qwen3-8B 的 **86.3%**。
-
-Verifier 对每个 criterion 判断 `met / not met`，再将 hard rules 和 principles 按权重聚合为 rubric-level consistency score。
-
-### Reward System
-
-Think-with-Rubrics 的 reward 由三部分组成：
-
-<div align="center">
-  <code>R_total = alpha * R_gold + beta * R_self + gamma * R_fmt</code>
-</div>
-
-其中：
-
-1. **Golden rubric consistency reward (`R_gold`)**
-   检查最终 answer 是否满足 OpenRubrics 提供的 golden rubric。
-
-2. **Self-generated rubric consistency reward (`R_self`)**
-   检查最终 answer 是否满足模型自己生成的 rubric。它衡量的是内部一致性：模型是否真的按自己列出的标准回答。
-
-3. **Format reward (`R_fmt`)**
-   防止 reward hacking。模型必须成功输出 `<rubric>` 和 `<answer>`，且 self-generated rubric 的 criteria 数量处于合理区间。OpenRubrics 中 99.61% 样本的 criteria 数量在 5 到 15 之间，平均 8.66，mode 为 10，因此 format reward 鼓励 rubric 数量接近 10。
-
-训练使用 DAPO，无 KL loss。默认 reward 权重为：
-
-* `alpha = 0.3`
-* `beta = 0.5`
-* `gamma = 0.2`
-* hard rule / principle 权重：`w_h = 2`，`w_p = 1`
-
-## 4. 实验设计 (Experimental Design)
-
-### 模型与数据
-
-主要实验使用：
-
-* Policy model：Qwen3-8B-Base；
-* 4B 消融：Qwen3-4B-Base；
-* SFT 数据：OpenRubrics 5k；
-* Verifier 训练数据：OpenRubrics 2k；
-* RL 数据：OpenRubrics 27k；
-* SFT teacher：Gemini-2.5-Flash；
-* Verifier teacher：Qwen3-32B-Instruct。
-
-所有数据 split 严格不重叠，避免训练/评估泄漏。
+## 4. 数据与实验设计 (Dataset & Experimental Design)
 
 ### 训练设置
 
-SFT warm-up：
+主实验使用 Qwen3-8B-Base 和 OpenRubrics。先用 5,000 条示例做 3 轮监督微调，学习先列量规再回答的格式。再从独立的 2.7 万条训练样本中采样，用 DAPO 做 120 步强化学习，每条指令生成 8 个候选回答。训练参数见[表 10 和表 11](/images/papers/2026-think-with-rubrics/tables/tab10-11.jpg)。
 
-* 训练 200 steps；
-* learning rate `1e-5`；
-* batch size 32；
-* Qwen3-8B-Base 使用 LLaMA-Factory 和 DeepSpeed ZeRO-3；
-* 4 张 H20 GPU。
+### 对照与评测
 
-RL stage：
-
-* DAPO，无 KL loss；
-* batch size 32 prompts；
-* 每个 prompt rollout 8 个 replies；
-* learning rate `1e-6`；
-* 约 90 steps 达到最优；
-* 8 张 H20 GPU。
-
-详细超参见原文 **Table 7** 和 **Table 8**。
-
-### Baselines
-
-论文比较三类设置：
-
-1. **Base model**：Qwen3-8B-Base / Qwen3-4B-Base。
-2. **Rubric-as-Reward baseline**：
-   * direct answer：直接回答，只用 golden rubric reward；
-   * with think：先自由 thinking，再回答，只用 golden rubric reward。
-3. **Think-with-Rubrics**：
-   * SFT Warm-up；
-   * DAPO with golden rubric reward only；
-   * DAPO with self-generated rubric reward only；
-   * DAPO with mixed reward。
-
-### Evaluation Benchmarks
-
-论文评估三个 instruction-following benchmark：
-
-* **IFEval**：严格指令约束；
-* **IFBench**：多规则指令遵循；
-* **InfoBench**：开放式 instruction-following quality。
-
-IFEval 和 IFBench 报告 strict prompt-level 和 instruction-level accuracy；Average 使用 IFEval prompt-level、IFBench prompt-level 和 InfoBench 三者宏平均。
+论文将先自由推理再回答的 Rubric-as-Reward 作为对照，比较仅用参考量规、仅用自生成量规和混合奖励三种训练方式。主指标取 IFEval 和 IFBench 的严格整题准确率与 InfoBench 得分的平均值。严格整题评测中，漏掉一条硬性要求就可能丢掉整题的分数。
 
 ## 5. 实验结果与分析 (Results & Analysis)
 
-### 主结果：Rubrics 作为内部推理优于外部奖励
+### 混合奖励在哪些任务上有效？
 
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/tab1.jpg" width="100%">
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tab1.jpg" alt="表 1，Qwen3-8B-Base 在 IFEval、IFBench 和 InfoBench 上的对比" width="100%">
 </p>
 
-在 Qwen3-8B-Base 上，Think-with-Rubrics mixed reward 取得最佳平均分：
+表 1 中，混合奖励将三项均分从 **54.01 提高到 57.88**。分开看，混合奖励在 IFEval 和 InfoBench 上领先，IFBench 的整题准确率则以仅用自生成量规最高。
 
-* Base Model：**46.23**
-* Rubric-as-Reward direct answer + DAPO：**53.94**
-* Rubric-as-Reward with think + DAPO：**54.01**
-* Think-with-Rubrics SFT：**53.22**
-* Think-with-Rubrics + DAPO golden only：**56.81**
-* Think-with-Rubrics + DAPO self-generated only：**57.17**
-* Think-with-Rubrics + DAPO mixed reward：**57.88**
+在开放式任务（表 2）中，混合奖励将 WildBench 的评分从 3.57 提高到 4.76，EvalAgent 的专家标准满足率从 39.95% 提高到 50.12%。仅用自生成量规在 AgentIF 上表现更好。在 [4B 模型的两项测试（表 7）](/images/papers/2026-think-with-rubrics/tables/tab7.jpg)中，它的平均分也更高，达到 43.21，混合奖励为 41.48。
 
-相较最强 Rubric-as-Reward baseline，Think-with-Rubrics 平均提升约 **3.87 points**。
-
-这说明 rubric 不只是 reward，也可以作为更有效的 reasoning scaffold。普通 free-form thinking 虽然能让模型“思考”，但不如 rubric 这种结构化、可监督的 thinking trace。
-
-### Mixed reward 最有效
-
-Table 1 显示 mixed reward 效果最好。论文给出的解释是：golden rubric reward 和 self-generated rubric reward 解决的是不同问题。
-
-* `R_gold` 主要让 answer 对齐外部标准，并间接提升 self-generated rubric 的质量；
-* `R_self` 主要让 answer 遵循模型自己生成的 rubric，提高内部一致性；
-* 二者结合，使模型既能生成更合理 rubric，也能更稳定地按 rubric 执行。
-
-值得注意的是，self-generated reward only 已经达到 **57.17**，略高于 golden only 的 **56.81**。这说明一旦 rubric 被内化到 reasoning trace 中，自监督式 self-evolution 是可行的。
-
-### Rubric 质量分析
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/tab2.jpg" width="100%">
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab2.jpg" alt="表 2，Qwen3-8B 在 WildBench、EvalAgent 和 AgentIF 上的开放式任务结果" width="100%">
 </p>
 
-论文用不同模型生成的 rubric 去指导 Qwen3-8B-Instruct 在 RewardBench-2 上做 judge，并用 judge accuracy 评估 rubric 质量。
+### 能列出准确的要求，就能全部做到吗？
 
-主要结果：
+* **列得准。** 仅用参考量规训练时，模型生成的标准与专家标准的[匹配 F1（表 4）](/images/papers/2026-think-with-rubrics/tables/tab4.jpg)最高。让另一模型据此在 [RewardBench-2 上评分（表 3）](/images/papers/2026-think-with-rubrics/tables/tab3.jpg)，准确率也最高。
+* **做得到。** 从仅用参考量规改为混合奖励，IFBench 上回答与自身量规的一致性得分（表 5）从 75.12 升至 77.82。去掉条目数量奖励后，模型在 EvalAgent 上平均只列出 4.5 条要求，专家标准满足率[下降 4.5 个百分点（表 8）](/images/papers/2026-think-with-rubrics/tables/tab8.jpg)。
 
-* Qwen3-8B-Base rubric：Avg = **71.26**
-* SFT Warm-up rubric：Avg = **71.74**
-* Golden reward only：Avg = **74.55**，最高；
-* Self-generated reward only：Avg = **68.13**；
-* Mixed reward：Avg = **73.63**。
-
-这说明 golden rubric supervision 可以间接提高 self-generated rubric 的外部评价质量。但 self-only 模型虽然 instruction-following 表现强，生成的 rubric 作为外部 judge 的质量反而下降。这表明 self-generated rubric 的价值不一定在于成为通用外部评价器，而在于成为模型自身 answer generation 的内部控制信号。
-
-### 内部一致性分析
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/tab3.jpg" width="80%">
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/tables/tab5.jpg" alt="表 5，不同奖励设置下，模型回答与自生成量规在 IFEval 和 IFBench 上的一致性得分" width="78%">
 </p>
 
-论文用 rubric verifier 评估模型生成 answer 与 self-generated rubric 之间的一致性。结果显示：
+### 回到那道写作题
 
-* SFT Warm-up：IFEval 58.91，IFBench 60.15；
-* Golden only：IFEval 68.70，IFBench 75.12；
-* Self-generated only：IFEval 69.00，IFBench 75.45；
-* Mixed reward：IFEval 69.38，IFBench 77.82。
-
-加入 self-generated reward 后，answer-rubric consistency 平均提升约 **14.07 points**。这解释了为什么 self-only reward 能有效：它直接训练模型遵循自己生成的标准，缓解了“想到了但没做到”的内部不一致问题。
-
-### Reward 权重敏感性
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/tab4.jpg" width="80%">
+<p align="center">
+  <img src="/images/papers/2026-think-with-rubrics/fig3.jpg" alt="图 3，写作建议示例中两种基线及 Think-with-Rubrics 的完整回答" width="90%">
 </p>
 
-论文比较 `alpha:beta = 5:3, 1:1, 3:5`，即 golden reward 和 self-generated reward 的权重比例。三种设置都表现较强，平均分差距在约 1.3 点以内，其中 `3:5` 最好，Avg = **57.88**。
-
-这说明 Think-with-Rubrics 对 reward mixing ratio 较稳健；略偏向 self-generated reward 有利于提升最终表现。
-
-### Hard Rule 与 Principle 权重
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/tab5.jpg" width="80%">
-</p>
-
-论文比较 hard rules 与 principles 的 reward 权重：
-
-* `w_h:w_p = 2:1`：IFEval 65.61，IFBench 24.83，Avg 45.22；
-* `w_h:w_p = 1:1`：IFEval 64.70，IFBench 24.49，Avg 44.60。
-
-结果显示 hard rules 更高权重略优，说明模型生成的 rubric 中确实存在重要性层级；但该因素不是主导性能的唯一原因。
-
-### 4B 模型消融
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/tab6.jpg" width="80%">
-</p>
-
-在 Qwen3-4B-Base 上，Think-with-Rubrics 仍然优于 Rubric-as-Reward：
-
-* Base：Avg = **29.20**
-* Rubric-as-Reward direct + DAPO：Avg = **37.72**
-* Rubric-as-Reward with think + DAPO：Avg = **39.05**
-* Think-with-Rubrics SFT：Avg = **39.12**
-* Think-with-Rubrics golden only：Avg = **39.55**
-* Think-with-Rubrics self-generated only：Avg = **43.21**
-* Think-with-Rubrics mixed reward：Avg = **41.48**
-
-4B 上 self-generated only 表现最好，说明较小模型尤其需要 self-consistency supervision 来减少“生成了 rubric 但 answer 不遵循”的问题。
-
-### Case Study
-
-<p align=center>
-	<img src="/images/papers/2026-think-with-rubrics/fig3.jpg" width="100%">
-</p>
-
-案例来自 IFEval：用户要求用英文、全大写、30 词以内，给出关于 college life reflective essay 的写作建议。
-
-Rubric-as-Reward baseline 给出了语义合理但违反 capitalization 或长度约束的回答。普通 thinking 甚至识别了约束，却在 final check 中错误地认为已经满足。Think-with-Rubrics 则先列出 hard rules，再生成完全大写且长度合规的 answer。
-
-这个案例说明：非结构化 thinking 可能识别约束但无法保证执行；rubric 化 thinking 能把约束变成 answer generation 前的显式 checklist，再通过 self-consistency reward 训练模型遵守自己的 checklist。
+图 3 中，模型先列出 4 条硬性要求和 2 条质量原则，再用 **16 个全大写的英文单词**给出建议。从提出问题、找出变化到分析原因和总结收获，回答同时满足了内容和形式要求。
 
 ## 6. 总结与贡献 (Conclusion & Contribution)
 
 ### 主要结论
 
-Think-with-Rubrics 的核心结论是：**rubric 不应只作为外部 evaluator 或 RL reward，而可以被内化为模型生成前的结构化推理指导**。当模型先生成 rubric 再生成 answer 时，rubric 既是 reasoning scaffold，也是可监督对象，从而把 judge ability 和 solve ability 更紧密地连接起来。
+参考量规帮助模型找准任务要求，自生成量规帮助模型落实这些要求。先写量规也会增加生成长度和等待时间。对于多轮对话和长篇创作，哪些标准值得提前列出、需要列多细，仍有待验证。
 
 ### 核心贡献
 
-1. **提出 Think-with-Rubrics 范式**：将 rubric 从 post-hoc evaluation artifact 转化为内部 reasoning trace。
-2. **构建两阶段训练流程**：先 SFT warm-up 学习 `<rubric> → <answer>` 格式，再用 DAPO 进行 rubric consistency reward 优化。
-3. **设计三部分 reward system**：结合 golden rubric consistency、self-generated rubric consistency 和 format reward。
-4. **实证超过 Rubric-as-Reward baseline**：8B 平均提升约 3.87 points，4B 上也保持优势。
-5. **解释机制来源**：golden supervision 提升 self-generated rubric 质量，self-generated supervision 提升 answer-rubric 内部一致性。
+Think-with-Rubrics 把列出评分标准和生成答案放进同一次作答过程。通过分别检查标准的质量和回答的一致性，可以区分两种失败。模型可能从一开始就漏掉了字数限制，也可能写下了限制，却依然给出超长的回答。
